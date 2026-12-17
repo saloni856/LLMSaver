@@ -383,7 +383,7 @@ export default function Home() {
                   <SelectField label="Current model" value={workload.model} options={availableModels.map((model) => model.name)} inferred={isInferred("model")} onChange={(model) => updateWorkload(index, { model })} />
                   <SelectField label="Task type" value={workload.taskType} options={[...taskTypes]} inferred={isInferred("taskType")} onChange={(taskType) => updateWorkload(index, { taskType: taskType as Workload["taskType"] })} />
                   <SelectField label="Quality requirement" value={workload.qualityRequirement} options={[...qualityRequirements]} inferred={isInferred("qualityRequirement")} onChange={(qualityRequirement) => updateWorkload(index, { qualityRequirement: qualityRequirement as Workload["qualityRequirement"] })} />
-                  <NumberField label="Daily requests" value={workload.requestsPerDay} onChange={(requestsPerDay) => updateWorkload(index, { requestsPerDay })} suffix="req/day" inferred={isInferred("requestsPerDay")} max={100_000_000} />
+                  <NumberField label="Requests per day" value={workload.requestsPerDay} onChange={(requestsPerDay) => updateWorkload(index, { requestsPerDay })} suffix="req/day" inferred={isInferred("requestsPerDay")} max={100_000_000} />
                   <NumberField label="Input tokens" value={workload.inputTokens} onChange={(inputTokens) => updateWorkload(index, { inputTokens })} suffix="per request" inferred={isInferred("inputTokens")} max={2_000_000} />
                   <NumberField label="Output tokens" value={workload.outputTokens} onChange={(outputTokens) => updateWorkload(index, { outputTokens })} suffix="per request" inferred={isInferred("outputTokens")} max={2_000_000} />
                   <label className="block">
@@ -397,7 +397,10 @@ export default function Home() {
                   <NumberField label="Repeated input prefix" value={workload.repeatedPrefixPercent} onChange={(repeatedPrefixPercent) => updateWorkload(index, { repeatedPrefixPercent })} suffix="%" inferred={isInferred("repeatedPrefixPercent")} max={100} />
                   <NumberField label="Can wait up to 24 hours" value={workload.batchablePercent} onChange={(batchablePercent) => updateWorkload(index, { batchablePercent })} suffix="%" inferred={isInferred("batchablePercent")} max={100} />
                 </div>
-                <p className="mt-2 text-[11px] leading-4 text-[#898980]">Repeated input prefix is the share of input tokens eligible for caching. Estimated read and write rates: {currentModelPrice?.cachePricingNote ?? "Select a model to see cache pricing."} Cache storage uses a one-hour estimate where separately billed.</p>
+                <p className="mt-2 text-[11px] leading-4 text-[#898980]">
+                  Enter requests per day; the cost engine converts it to a 30-day month ({(workload.requestsPerDay * 30).toLocaleString("en-US")} requests/month for this workload).
+                  Repeated input prefix is the share of input tokens eligible for caching. Estimated read and write rates: {currentModelPrice?.cachePricingNote ?? "Select a model to see cache pricing."} Cache storage uses a one-hour estimate where separately billed.
+                </p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <span className="rounded-full bg-[#f3f3ee] px-3 py-1.5 text-xs font-semibold text-[#68685f]">Quality: {workload.qualityRequirement}</span>
                   {inferred.size > 0 && <span className="rounded-full bg-[#fff2ed] px-3 py-1.5 text-xs font-semibold text-[#d94813]">AI inferred values are labeled</span>}

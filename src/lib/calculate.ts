@@ -181,7 +181,7 @@ export function calculateWorkload(workload: Workload): WorkloadAnalysis {
       ? "Frontier tier"
       : recommendation.quality === "Balanced"
         ? "Balanced tier"
-        : "Economy tier"} for ${workload.taskType.toLowerCase()}; ${taskValidationTarget(workload.taskType)}.`,
+        : "Economy tier"} for ${workload.taskType.toLowerCase()}, estimated at $${recommendation.monthlyCost.toFixed(2)} per month after caching and batch assumptions; ${taskValidationTarget(workload.taskType)}.`,
   }));
   const best = eligible[0] ?? baseline;
   const bestUnoptimizedCost = Math.min(baseline.monthlyCost,

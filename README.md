@@ -6,13 +6,40 @@ GPT-OSS models. It supports multiple named workloads, editable model and quality
 selections, savings estimates for prompt caching, batch processing, and routing, and
 optional AI-assisted extraction.
 
+**Live application:** [https://llm-saver.vercel.app](https://llm-saver.vercel.app)
+
+## Screenshots
+
+| Intake and AI extraction | Workload configuration | Results-ready workload |
+| --- | --- | --- |
+| ![Natural-language intake](./public/screenshots/01-natural-language-intake.png) | ![Support workload](./public/screenshots/02-support-workload.png) | ![Classification workload](./public/screenshots/03-classification-workload.png) |
+
+## Demo
+
+[Watch the LLMSaver demo](./public/demo/llmsaver-cost-review-final.webm)
+
 ## Run locally
 
 ```bash
-npm install
+npm ci
 Copy-Item .env.example .env.local
 npm run dev
 ```
+
+Open `http://localhost:3000`. Manual workload entry works without server credentials;
+AI extraction and report features require the environment variables below.
+
+## Deploy
+
+1. Import the repository into Vercel.
+2. Use the Next.js framework preset and Node.js 20.
+3. Add the server environment variables listed below.
+4. Apply [`supabase/schema.sql`](./supabase/schema.sql) before enabling reports.
+5. Redeploy after changing environment variables.
+6. Verify `/`, `/api/extract`, `/api/reports`, and a generated public report URL.
+
+The production deployment is currently at
+[llm-saver.vercel.app](https://llm-saver.vercel.app).
 
 Set the server-only keys in `.env.local`; never expose the Supabase service-role,
 OpenAI, or Resend keys through `NEXT_PUBLIC_*` variables.
@@ -109,3 +136,17 @@ npm run lint
 npm test
 npm run build
 ```
+
+## Engineering trade-offs
+
+1. **Static catalog versus live provider APIs:** A reviewed snapshot is faster and
+   deterministic, but provider prices can change; source dates and caveats are
+   documented.
+2. **Usable defaults versus measured quality:** Quality tiers reduce obvious
+   mismatches but do not replace task-specific benchmarks.
+3. **Central estimate versus provider quote:** The calculator is a planning tool,
+   not a billing quote or commitment.
+4. **Server privacy versus public sharing:** Reports expose only workload and
+   estimate data; email, company, and role remain in private fields.
+5. **Pre-call spending reserve versus exact billing:** Extraction reserves a
+   conservative maximum cost rather than attempting exact metering before use.
