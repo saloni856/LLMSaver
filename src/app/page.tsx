@@ -213,6 +213,13 @@ export default function Home() {
     }
   }
 
+  function resetWorkloads() {
+    if (!window.confirm("Replace your saved workloads with the three sample workloads?")) return;
+    setDraftWorkloads(null);
+    setReviewedWorkloadIds([]);
+    persist(DEFAULT_WORKLOADS.map((workload) => ({ ...workload })));
+  }
+
   async function extractWorkloads() {
     setExtractError("");
     setExtracting(true);
@@ -346,7 +353,10 @@ export default function Home() {
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#ff5a1f]">Current setup</p>
             <h2 className="mt-2 text-3xl font-black tracking-tight">Workloads</h2>
           </div>
-          <button onClick={addWorkload} className="rounded-xl border border-[#d9d9d1] bg-white px-4 py-3 text-sm font-bold hover:border-[#ff5a1f]">＋ Add workload</button>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={resetWorkloads} className="rounded-xl border border-[#d9d9d1] bg-white px-4 py-3 text-sm font-bold hover:border-[#ff5a1f]">Reset to samples</button>
+            <button onClick={addWorkload} className="rounded-xl border border-[#d9d9d1] bg-white px-4 py-3 text-sm font-bold hover:border-[#ff5a1f]">＋ Add workload</button>
+          </div>
         </div>
         {draftWorkloads && (
           <div role="status" className="mb-4 rounded-2xl border border-[#f2c99e] bg-[#fff8ee] p-4 text-sm leading-6 text-[#72451b]">
