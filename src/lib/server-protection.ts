@@ -6,7 +6,7 @@ const MAX_BODY_BYTES = 24_000;
 
 function supabaseCredentials() {
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = process.env.SUPABASE_SECRET_KEY;
   return url && key ? { url, key } : null;
 }
 
@@ -28,7 +28,6 @@ export async function checkRateLimit(request: Request, limit: number) {
       method: "POST",
       headers: {
         apikey: credentials.key,
-        Authorization: `Bearer ${credentials.key}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -53,7 +52,6 @@ export async function reserveAiBudget() {
       method: "POST",
       headers: {
         apikey: credentials.key,
-        Authorization: `Bearer ${credentials.key}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({

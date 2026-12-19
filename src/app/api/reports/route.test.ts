@@ -32,7 +32,7 @@ function reportRequest(leadIntent = "report") {
 
 function configureReportEnv() {
   vi.stubEnv("SUPABASE_URL", "https://supabase.example.test");
-  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-service-key");
+  vi.stubEnv("SUPABASE_SECRET_KEY", "test-secret-key");
   vi.stubEnv("RESEND_API_KEY", "test-resend-key");
   vi.stubEnv("REPORTS_FROM_EMAIL", "reports@example.test");
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://llmsaver.example.test");
@@ -87,6 +87,9 @@ describe("POST /api/reports", () => {
     });
     expect(stored.public_data).not.toHaveProperty("email");
     expect(stored.public_data).not.toHaveProperty("company_name");
+    const storageHeaders = new Headers(storageCall?.[1]?.headers);
+    expect(storageHeaders.get("apikey")).toBe("test-secret-key");
+    expect(storageHeaders.has("authorization")).toBe(false);
     expect(mockedFetch.mock.calls.some(([input]) => String(input) === "https://api.resend.com/emails")).toBe(true);
   });
 
@@ -101,6 +104,25 @@ describe("POST /api/reports", () => {
       emailSent: false,
       message: expect.stringContaining("Report saved"),
     });
+  });
+
+  it("saves a share link when email delivery is not configured", async () => {
+    configureReportEnv();
+    vi.stubEnv("RESEND_API_KEY", "");
+    vi.stubEnv("REPORTS_FROM_EMAIL", "");
+    const mockedFetch = setReportFetchMocks();
+
+    const response = await POST(reportRequest());
+    const result = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(result).toMatchObject({
+      url: expect.stringContaining("/reports/"),
+      emailSent: false,
+      message: expect.stringContaining("email delivery is not configured"),
+    });
+    expect(mockedFetch.mock.calls.some(([input]) => String(input).endsWith("/rest/v1/reports"))).toBe(true);
+    expect(mockedFetch.mock.calls.some(([input]) => String(input) === "https://api.resend.com/emails")).toBe(false);
   });
 
   it("does not send email or return a public link if storage fails", async () => {

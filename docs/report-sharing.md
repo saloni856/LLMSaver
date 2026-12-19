@@ -6,9 +6,10 @@ stores two categories of data:
 - `public_data`: workload inputs only, used by the public report and OG image.
 - Private columns: email, company, role, and selected lead intent.
 
-After storage succeeds, Resend emails a unique `/reports/<uuid>` link. If email
-delivery fails, the API still returns the link and indicates that email was not
-sent. If storage fails, no share URL is returned and no email is attempted.
+After storage succeeds, the API returns a unique `/reports/<uuid>` link. If Resend
+is configured, it emails the link. If Resend is missing or delivery fails, the API
+still returns the saved link and indicates that email was not sent. If storage fails,
+no share URL is returned and no email is attempted.
 
 The public report recomputes headline cost metrics and recommendations from the
 stored workload data. It does not expose email, company, role, or lead intent.

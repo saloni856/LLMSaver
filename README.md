@@ -26,8 +26,25 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000`. Manual workload entry works without server credentials;
-AI extraction and report features require the environment variables below.
+Open `http://localhost:3000`. Manual workload entry works without server credentials.
+Report storage requires the Supabase variables and schema below; Resend is needed
+only for email delivery.
+
+On `/calculator`, select **Load demo workloads (no AI)** to try the workflow using
+built-in sample data. This does not call OpenAI or require API credits. **Extract
+with AI** is a separate live OpenAI request and requires a configured API key with
+available quota; when OpenAI returns HTTP 429, the app explains that the request was
+rate-limited or quota was exhausted and points users to demo mode.
+
+## Product flow
+
+- `/` introduces the workflow and links into the estimate.
+- `/calculator` handles AI-assisted intake, workload review, and manual editing.
+- `/results` focuses on cost metrics, recommendations, savings breakdown, and
+  optional report sharing.
+
+Workload edits are saved in the current browser and are available across these
+routes.
 
 ## Deploy
 
@@ -48,7 +65,7 @@ OpenAI, or Resend keys through `NEXT_PUBLIC_*` variables.
 | --- | --- |
 | `OPENAI_API_KEY` | Server-side GPT-4.1 mini workload extraction |
 | `SUPABASE_URL` | Supabase project URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-side report storage, rate limits, and AI budget |
+| `SUPABASE_SECRET_KEY` | Server-side report storage, rate limits, and AI budget |
 | `RESEND_API_KEY` | Transactional report email |
 | `REPORTS_FROM_EMAIL` | Verified sender address for Resend |
 | `METERLINE_LEADS_EMAIL` | Optional recipient for consultation requests |
@@ -57,7 +74,7 @@ OpenAI, or Resend keys through `NEXT_PUBLIC_*` variables.
 Run [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL editor before
 using AI extraction, rate-limited APIs, or report capture. The SQL configures atomic
 per-IP request windows, an atomic $5-per-UTC-day LLM reservation cap, private contact
-storage, and the public-report data boundary. The service-role key bypasses RLS and
+storage, and the public-report data boundary. The Supabase secret key bypasses RLS and
 must remain server-only.
 
 AI extraction is limited to 4,000 description characters and eight workloads per

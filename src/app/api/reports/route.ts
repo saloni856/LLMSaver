@@ -16,7 +16,9 @@ function escapeHtml(value: string) {
 export async function POST(request: Request) {
   const rateLimit = await checkRateLimit(request, 5);
   if (!rateLimit.available) {
-    return Response.json({ error: "Report sharing protection is unavailable. Please try again later." }, { status: 503 });
+    return Response.json({
+      error: "Supabase report protection is unavailable. Check SUPABASE_URL, SUPABASE_SECRET_KEY, and confirm supabase/schema.sql was applied.",
+    }, { status: 503 });
   }
   if (!rateLimit.allowed) {
     return Response.json({ error: "Too many report requests. Please wait a minute and try again." }, { status: 429 });
@@ -29,11 +31,11 @@ export async function POST(request: Request) {
   }
 
   const supabaseUrl = process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const resendKey = process.env.RESEND_API_KEY;
-  const fromEmail = process.env.REPORTS_FROM_EMAIL;
-  if (!supabaseUrl || !serviceKey || !resendKey || !fromEmail) {
-    return Response.json({ error: "Report sharing is not configured on this deployment." }, { status: 503 });
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+  if (!supabaseUrl || !secretKey) {
+    return Response.json({
+      error: "Report storage is not configured. Set SUPABASE_URL and SUPABASE_SECRET_KEY on the server.",
+    }, { status: 503 });
   }
 
   const id = randomUUID();
@@ -43,8 +45,7 @@ export async function POST(request: Request) {
     insertResponse = await fetch(`${supabaseUrl}/rest/v1/reports`, {
       method: "POST",
       headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
+        apikey: secretKey,
         "Content-Type": "application/json",
         Prefer: "return=minimal",
       },
@@ -67,6 +68,16 @@ export async function POST(request: Request) {
 
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? new URL(request.url).origin;
   const reportUrl = `${baseUrl}/reports/${id}`;
+  const resendKey = process.env.RESEND_API_KEY;
+  const fromEmail = process.env.REPORTS_FROM_EMAIL;
+  if (!resendKey || !fromEmail) {
+    return Response.json({
+      url: reportUrl,
+      emailSent: false,
+      message: "Report saved and share link created, but email delivery is not configured. Add RESEND_API_KEY and REPORTS_FROM_EMAIL to send it by email.",
+    });
+  }
+
   let emailResponse: Response;
   try {
     emailResponse = await fetch("https://api.resend.com/emails", {
@@ -88,12 +99,20 @@ export async function POST(request: Request) {
     });
   }
   if (!emailResponse.ok) {
-    return Response.json({
-      url: reportUrl,
-      emailSent: false,
-      message: "Report saved, but the email could not be sent. You can still use the shareable link.",
-    });
-  }
+  const resendError = await emailResponse.text();
+
+  console.error("Resend Email Error:", {
+    status: emailResponse.status,
+    error: resendError,
+  });
+
+  return Response.json({
+    url: reportUrl,
+    emailSent: false,
+    message: "Report saved, but the email could not be sent. Check server logs for the Resend error.",
+  });
+}
+
   if (result.data.leadIntent === "meterline-consultation") {
     const consultationEmail = process.env.METERLINE_LEADS_EMAIL;
     if (consultationEmail) {

@@ -3,13 +3,13 @@ import type { Workload } from "./calculate";
 
 export async function getPublicReport(id: string): Promise<Workload[] | null> {
   const supabaseUrl = process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!supabaseUrl || !serviceKey) return null;
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+  if (!supabaseUrl || !secretKey) return null;
 
   const response = await fetch(
     `${supabaseUrl}/rest/v1/reports?id=eq.${encodeURIComponent(id)}&select=public_data`,
     {
-      headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+      headers: { apikey: secretKey },
       cache: "no-store",
     },
   );

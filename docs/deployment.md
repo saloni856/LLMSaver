@@ -7,7 +7,7 @@ performed by the build or CI workflow.
 
 1. Configure a Supabase project and run `supabase/schema.sql`.
 2. Configure server-only environment variables: `OPENAI_API_KEY`, `SUPABASE_URL`,
-   `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `REPORTS_FROM_EMAIL`, and
+   `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `REPORTS_FROM_EMAIL`, and
    `NEXT_PUBLIC_SITE_URL`.
 3. Optionally configure `METERLINE_LEADS_EMAIL`.
 4. Use a verified Resend sender and the canonical production URL.

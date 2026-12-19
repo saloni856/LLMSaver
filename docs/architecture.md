@@ -6,8 +6,12 @@ report rendering are deterministic server/shared-library operations.
 
 ## Main paths
 
-- `src/app/page.tsx`: workload form, extraction review, calculator dashboard, and
-  report save/share.
+- `src/app/page.tsx`: overview landing page.
+- `src/app/calculator/page.tsx`: workload intake, extraction review, and manual
+  editing.
+- `src/app/results/page.tsx`: estimate metrics, recommendations, savings breakdown,
+  and report save/share.
+- `src/app/flow-page.tsx`: shared client flow and browser-local workload persistence.
 - `src/lib/pricing.ts`, `calculate.ts`, and `schemas.ts`: catalog, cost engine, and
   Zod validation shared by client and server.
 - `src/app/api/extract/route.ts`: validates and rate-limits extraction, reserves

@@ -50,7 +50,7 @@ afterEach(() => {
 describe("POST /api/extract", () => {
   it("extracts schema-valid workloads using server-side credentials", async () => {
     vi.stubEnv("SUPABASE_URL", "https://supabase.example.test");
-    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-service-key");
+    vi.stubEnv("SUPABASE_SECRET_KEY", "test-secret-key");
     vi.stubEnv("OPENAI_API_KEY", "test-openai-key");
     const mockedFetch = setProtectionMocks(completion(JSON.stringify({ workloads: [extractedWorkload] })));
 
@@ -59,13 +59,17 @@ describe("POST /api/extract", () => {
 
     expect(response.status).toBe(200);
     expect(data.workloads[0]).toMatchObject(extractedWorkload);
+    const rateLimitCall = mockedFetch.mock.calls.find(([input]) => String(input).endsWith("/consume_api_rate_limit"));
+    const rateLimitHeaders = new Headers(rateLimitCall?.[1]?.headers);
+    expect(rateLimitHeaders.get("apikey")).toBe("test-secret-key");
+    expect(rateLimitHeaders.has("authorization")).toBe(false);
     const aiCall = mockedFetch.mock.calls.find(([input]) => String(input).includes("api.openai.com"));
     expect(new Headers(aiCall?.[1]?.headers).get("authorization")).toBe("Bearer test-openai-key");
   });
 
   it("rejects malformed model output so the UI can fall back to manual entry", async () => {
     vi.stubEnv("SUPABASE_URL", "https://supabase.example.test");
-    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-service-key");
+    vi.stubEnv("SUPABASE_SECRET_KEY", "test-secret-key");
     vi.stubEnv("OPENAI_API_KEY", "test-openai-key");
     setProtectionMocks(completion(JSON.stringify({
       workloads: [{ ...extractedWorkload, provider: "Unknown provider" }],
@@ -78,7 +82,7 @@ describe("POST /api/extract", () => {
 
   it("returns an explicit fallback for an unreadable upstream response", async () => {
     vi.stubEnv("SUPABASE_URL", "https://supabase.example.test");
-    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-service-key");
+    vi.stubEnv("SUPABASE_SECRET_KEY", "test-secret-key");
     vi.stubEnv("OPENAI_API_KEY", "test-openai-key");
     setProtectionMocks(new Response("not-json", { status: 200 }));
 
@@ -87,9 +91,23 @@ describe("POST /api/extract", () => {
     expect(await response.json()).toMatchObject({ error: expect.stringContaining("manual entry") });
   });
 
+  it("explains OpenAI rate limits or exhausted credits and points to demo mode", async () => {
+    vi.stubEnv("SUPABASE_URL", "https://supabase.example.test");
+    vi.stubEnv("SUPABASE_SECRET_KEY", "test-secret-key");
+    vi.stubEnv("OPENAI_API_KEY", "test-openai-key");
+    setProtectionMocks(new Response(JSON.stringify({
+      error: { message: "insufficient_quota", type: "insufficient_quota", code: "insufficient_quota" },
+    }), { status: 429 }));
+
+    const response = await POST(extractionRequest());
+    const data = await response.json();
+    expect(response.status).toBe(429);
+    expect(data.error).toMatch(/credits|rate-limited/i);
+  });
+
   it("returns an explicit manual-entry fallback when AI is not configured", async () => {
     vi.stubEnv("SUPABASE_URL", "https://supabase.example.test");
-    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-service-key");
+    vi.stubEnv("SUPABASE_SECRET_KEY", "test-secret-key");
     const mockedFetch = setProtectionMocks();
 
     const response = await POST(extractionRequest());

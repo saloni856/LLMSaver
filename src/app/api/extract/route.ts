@@ -54,10 +54,27 @@ export async function POST(request: Request) {
   } catch {
     return Response.json({ error: "AI extraction is unavailable. Your description is still available for manual entry." }, { status: 502 });
   }
-  if (!upstream.ok) {
-    return Response.json({ error: "AI extraction failed. Your description is still available for manual entry." }, { status: 502 });
-  }
 
+  if (!upstream.ok) {
+    const errorData = await upstream.json().catch(() => ({}));
+
+    console.error("OpenAI API Error:", {
+      status: upstream.status,
+      message: errorData?.error?.message,
+      type: errorData?.error?.type,
+      code: errorData?.error?.code,
+    });
+
+    if (upstream.status === 429) {
+      return Response.json({
+        error: "OpenAI rejected the extraction request (429). API credits may be exhausted or the request rate-limited. Try demo mode or enter workloads manually.",
+      }, { status: 429 });
+    }
+
+    return Response.json({
+      error: "AI extraction failed. Check the server terminal for details.",
+    }, { status: 502 });
+  }
   let completion: {
     choices?: Array<{ message?: { content?: string | null } }>;
   };

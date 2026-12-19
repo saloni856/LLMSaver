@@ -2,8 +2,8 @@
 
 ## Secrets and service roles
 
-Keep `OPENAI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `RESEND_API_KEY` on the
-server. Do not prefix them with `NEXT_PUBLIC_`. The Supabase service-role key
+Keep `OPENAI_API_KEY`, `SUPABASE_SECRET_KEY`, and `RESEND_API_KEY` on the
+server. Do not prefix them with `NEXT_PUBLIC_`. The Supabase secret key
 bypasses row-level security and must never reach client bundles, logs, or public
 reports.
 
@@ -16,7 +16,7 @@ reports.
 - AI calls reserve against an atomic $5-per-UTC-day budget.
 - Rate-limit and budget state are stored in Supabase; endpoints fail closed if
   protection storage is unavailable.
-- IP addresses are HMAC-hashed with the service-role key before rate-limit storage.
+- IP addresses are HMAC-hashed with the Supabase secret key before rate-limit storage.
 
 The app reads `x-real-ip` first and the first `x-forwarded-for` value second.
 Configure the production proxy to overwrite or securely set these headers; do not

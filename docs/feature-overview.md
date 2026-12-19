@@ -11,6 +11,16 @@
 - Save a report by email, share a unique public URL, and request a Meterline
   consultation or register price-drop interest.
 
+## Pages
+
+- **Overview (`/`)** explains the workflow and starts an estimate.
+- **Calculator (`/calculator`)** contains workload intake and editable workload
+  cards.
+- **Results (`/results`)** focuses on spend metrics, recommendations, savings
+  breakdown, and report sharing.
+
+Workload edits persist in the current browser while navigating between these pages.
+
 Task types are Chat, Classification/extraction, Summarization, Code generation,
 RAG/Q&A, and Agentic/multi-step. A workload name (for example, “Customer support”)
 is not a task type.
