@@ -10,6 +10,15 @@ function supabaseCredentials() {
   return url && key ? { url, key } : null;
 }
 
+function getErrorDetails(value: unknown) {
+  if (typeof value !== "object" || value === null) return {};
+  const details = value as Record<string, unknown>;
+  return {
+    code: typeof details.code === "string" ? details.code : undefined,
+    message: typeof details.message === "string" ? details.message.slice(0, 300) : undefined,
+  };
+}
+
 export function getClientId(request: Request) {
   return request.headers.get("x-real-ip")
     ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
@@ -18,7 +27,13 @@ export function getClientId(request: Request) {
 
 export async function checkRateLimit(request: Request, limit: number) {
   const credentials = supabaseCredentials();
-  if (!credentials) return { available: false as const };
+  if (!credentials) {
+    console.error("Supabase rate-limit protection is not configured", {
+      hasUrl: Boolean(process.env.SUPABASE_URL),
+      hasSecretKey: Boolean(process.env.SUPABASE_SECRET_KEY),
+    });
+    return { available: false as const };
+  }
 
   const clientHash = createHmac("sha256", credentials.key)
     .update(getClientId(request))
@@ -37,9 +52,26 @@ export async function checkRateLimit(request: Request, limit: number) {
       }),
       cache: "no-store",
     });
-    if (!response.ok) return { available: false as const };
-    return { available: true as const, allowed: await response.json() === true };
-  } catch {
+    if (!response.ok) {
+      const errorBody: unknown = await response.json().catch(() => null);
+      console.error("Supabase rate-limit RPC failed", {
+        status: response.status,
+        ...getErrorDetails(errorBody),
+      });
+      return { available: false as const };
+    }
+    const result: unknown = await response.json();
+    if (typeof result !== "boolean") {
+      console.error("Supabase rate-limit RPC returned an invalid response", {
+        status: response.status,
+      });
+      return { available: false as const };
+    }
+    return { available: true as const, allowed: result };
+  } catch (error) {
+    console.error("Supabase rate-limit RPC request failed", {
+      reason: error instanceof Error ? error.name : "UnknownError",
+    });
     return { available: false as const };
   }
 }
