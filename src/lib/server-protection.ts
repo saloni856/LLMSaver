@@ -76,7 +76,7 @@ export async function checkRateLimit(request: Request, limit: number) {
   }
 }
 
-export async function reserveAiBudget() {
+export async function reserveAiBudget(amount = RESERVED_CALL_COST_USD) {
   const credentials = supabaseCredentials();
   if (!credentials) return { available: false as const };
   try {
@@ -87,7 +87,7 @@ export async function reserveAiBudget() {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        p_amount: RESERVED_CALL_COST_USD,
+        p_amount: amount,
         p_daily_limit: DAILY_SPENDING_LIMIT_USD,
         p_spend_date: new Date().toISOString().slice(0, 10),
       }),
