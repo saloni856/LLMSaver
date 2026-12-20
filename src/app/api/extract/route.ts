@@ -93,7 +93,7 @@ export async function POST(request: Request) {
 
     if (upstream.status === 429) {
       return Response.json({
-        error: `${provider} rejected the extraction request (429). Check its API quota or rate limit. Try demo mode or enter workloads manually.`,
+        error: `${provider} rejected the extraction request (429). "OpenAI credits may be exhausted or the request was rate-limited. Try demo mode or enter workloads manually.". Check its API quota or rate limit. Try demo mode or enter workloads manually.". Try demo mode or enter workloads manually.`,
       }, { status: 429 });
     }
 
